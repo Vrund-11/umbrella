@@ -1,315 +1,308 @@
 <div align="center">
 
-# ☂️ Umbrella (LocalBridge)
+# yoursfathfull
 
-**Code, edit, and run local projects using the free browser AIs you already have (`Gemini Web`, `ChatGPT`, `Claude Web`) — zero API bill, with a Safe Execution Gate, live diffs, 1-click undo, and cross-AI handoff.**
+**Your AI. Your code. Your machine.**
 
+A local-first MCP development bridge that connects compatible AI assistants to your projects, with live visibility, supervised execution and cross-assistant handoff.
+
+[![CI](https://github.com/Vrund-11/yoursfathfull/actions/workflows/ci.yml/badge.svg)](https://github.com/Vrund-11/yoursfathfull/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Node.js >= 20](https://img.shields.io/badge/Node.js-%3E%3D20.0.0-22c55e.svg)](https://nodejs.org/)
-[![CI](https://github.com/Vrund-11/Umbrella/actions/workflows/ci.yml/badge.svg)](https://github.com/Vrund-11/Umbrella/actions/workflows/ci.yml)
-[![Security Policy](https://img.shields.io/badge/Security-Threat%20Model-f59e0b.svg)](SECURITY.md)
+[![Status](https://img.shields.io/badge/status-experimental-orange)](#project-status)
 
-[Quick Start](#-quick-start) · [Step-by-Step Demo](#-how-umbrella-works-step-by-step) · [Connect Your AI](#-connect-your-ai-pick-your-client) · [Workflow Recipes](#-interactive-workflow-recipes) · [Security Model](#-security--safety-gate)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Connect an AI](#connect-an-ai) · [Security](#security-and-trust) · [Roadmap](#roadmap)
 
-<br/>
+<img src="assets/observatory-hero.png" alt="Local dashboard showing AI sessions, file changes and tool activity" width="900">
 
-<img src="assets/umbrella-demo.webp" alt="Umbrella Step-by-Step Live Demo — Free Browser AI Coding, Secret Blocking, Safe Gate Approval, Undo and Cross-AI Handoff" width="100%" />
-
-<sub>🎥 <strong><a href="assets/umbrella-demo.mp4">Watch / download full HD MP4 video (<code>assets/umbrella-demo.mp4</code>)</a></strong> — recorded live against a real local Umbrella server &amp; Chromium dashboard.</sub>
+<sub>Dashboard screenshot from the original Umbrella implementation, which this experimental project builds on.</sub>
 
 </div>
 
----
+## Why yoursfathfull?
 
-## 🎯 Who This Is For
+AI coding assistants are useful, but switching between them can mean repeating project context, copying code manually and losing track of changes. A browser-based assistant may also lack direct access to your local development environment.
 
-Ran out of API credits or CLI tokens? Browser AI chats (**Gemini Web, ChatGPT, Claude Web**) already have generous free/subscription tiers — they just cannot touch files or run tests on your computer.
+**yoursfathfull bridges that gap.** It exposes a selected set of local development tools through the Model Context Protocol (MCP), while keeping the server, project files and dashboard on your machine.
 
-**Umbrella bridges any browser AI to your local project folders** with guardrails built for everyday developers:
+- Use an existing compatible AI client without purchasing a separate model API for the bridge.
+- Inspect and edit local projects, run approved commands and review changes in a dashboard.
+- Save project summaries and pending tasks so another assistant can pick up the work.
+- Experiment with safer, more reliable multi-AI development workflows.
 
-- **Use the AI chat you already have** — no API keys or extra subscriptions needed.
-- **Safe by default (`TURBO_MODE=false`)** — shell commands and file deletes pause for your 1-click **Approve / Reject** in the local dashboard (or flip **Turbo Mode** on anytime when you want hands-free full shell access).
-- **Secrets stay off-limits** — `.env`, `.pem`, `.key`, `id_rsa`, `credentials.json`, and `.localbridge/` are blocked across read, search, glob, and edit tools (`.env.example` stays readable).
-- **1-click Turn Undo** — every AI edit batch creates an atomic checkpoint you can roll back instantly.
-- **Switch AIs mid-task** — when one free chat hits its message limit, copy the **Handoff Pack** and continue seamlessly in another AI without re-explaining your codebase.
+This project does not supply AI models or bypass their usage limits, subscriptions or connector requirements.
 
-> [!NOTE]
-> **Laptop Awake vs. Off:** Browser/phone AIs connect to your local machine over HTTPS while your computer is awake and Umbrella is running. If your laptop is powered off, use GitHub-based connectors directly and `git pull` when back on your PC.
+## What you can do today
 
----
+| Capability | What it means |
+| --- | --- |
+| Multi-workspace access | Select project folders and switch between them from a connected client. |
+| File operations | Read, search, create and edit files, individually or in batches of up to 25. |
+| Git inspection | Check status, branches, diffs, logs and commit summaries. |
+| Supervised execution | Approve or reject shell commands, file deletions, process input and optional CLI execution in the dashboard. |
+| Process management | Start development servers, inspect logs and stop tracked running processes. |
+| Live dashboard | See tool calls, file changes, approvals and process activity. |
+| Edit recovery | Restore recent file-tool edits using in-memory snapshots. |
+| Cross-AI handoff | Save summaries, notes and todos in local project context. |
+| Local HTTP checks | Verify local development endpoints with bounded responses and no automatic redirects. |
+| Remote MCP access | Optionally use Cloudflare Tunnel or ngrok for compatible hosted AI clients. |
 
-## 🎬 How Umbrella Works (Step by Step)
-
-<details open>
-<summary><strong>Click to view the 6-step workflow shown in the demo above</strong></summary>
-
-1. **Launch & lock folders:** Start Umbrella (`npm start` or `npx umbrella-localbridge`). It exposes only the folders you allow (`ALLOWED_ROOTS`) and opens the localhost-only Dashboard (`http://127.0.0.1:4317/ui`).
-2. **Copy your connector URL:** Pick `ngrok`, free **Cloudflare Quick Tunnel** (`cloudflared`), or **Local-Only** mode, then copy the endpoint with 1 click.
-3. **AI inspects & edits code (secrets blocked):** Your browser AI reads code and edits files with live `+ / -` line diffs. Any attempt to read `.env` or SSH keys is blocked automatically.
-4. **Safe Gate pauses shell commands:** When `TURBO_MODE=false` (default), `npm test` or any shell command triggers an **Approval Needed** banner in your Dashboard until you click **Approve**.
-5. **1-Click Turn Rollback:** Don't like an AI's changes? Click **Restore Turn** to revert an entire multi-file edit batch cleanly.
-6. **Hand off when chat limits hit:** Click **Copy Handoff Pack** (`get_project_context` / `update_project_context`) and paste into Claude, Gemini, or ChatGPT to pick up at the exact line you left off.
-
-</details>
+## How it works
 
 ```mermaid
-flowchart LR
-  subgraph Web["Free Browser / Mobile AIs"]
-    G["Gemini Web (OAuth 2.0 PKCE)"]
-    C["Claude Web / ChatGPT (Bearer or URL+Token)"]
-  end
-
-  subgraph CLI["Local AIs (127.0.0.1 Only)"]
-    L["Gemini CLI / Claude Code / Codex / Cursor"]
-  end
-
-  subgraph Umbrella["Umbrella Bridge · 127.0.0.1:4317"]
-    TUN["Tunnel (Cloudflare / ngrok / None)"]
-    MCP["/mcp + /oauth/*"]
-    GUARD["Path Jail + Secret Guard + Safe Gate"]
-    UI["Localhost-Only /ui Dashboard (X-Umbrella-Admin)"]
-  end
-
-  subgraph PC["Your Machine"]
-    WS["ALLOWED_ROOTS (Project Folders)"]
-    CP[".localbridge/ (Checkpoints & Handoff)"]
-  end
-
-  G & C -->|HTTPS| TUN --> MCP
-  L -->|HTTP| MCP
-  MCP --> GUARD --> WS
-  GUARD --> UI
-  GUARD --> CP
+flowchart TD
+    A["Hosted AI client"] -->|"HTTPS"| T["Optional tunnel"]
+    B["Local MCP client"] -->|"Loopback HTTP"| M["MCP server"]
+    T --> M
+    M --> P["Authentication and tool-level checks"]
+    P --> F["Workspace / file / Git tools"]
+    P --> G["Execution approval gate"]
+    G --> E["Local commands and processes"]
+    F --> W["Selected project folders"]
+    E --> W
+    P --> C["Context and edit snapshots"]
+    P --> D["Local dashboard"]
+    D --> G
 ```
 
----
+The bridge uses Node.js and the MCP SDK. It runs on your own computer; no hosted database or paid model API is required by the bridge itself. A hosted AI client still receives the tool results you explicitly expose to it.
 
-## 🚀 Quick Start
+## Quick start
 
-**Requirements:** [Node.js >= 20](https://nodejs.org/) (`node -v`) and `git`.
+**Requirements:** Node.js 20 or later, npm and Git. Install `cloudflared` or configure ngrok only if remote access is needed.
 
-<details open>
-<summary><strong>Option 1 — Run directly with <code>npx</code> (fastest)</strong></summary>
+### 1. Clone and test
 
 ```bash
-npx umbrella-localbridge setup
-npx umbrella-localbridge start
+git clone https://github.com/Vrund-11/yoursfathfull.git
+cd yoursfathfull
+npm ci
+npm test
 ```
 
-Config and `.localbridge/` state are stored safely under `~/.umbrella/` when launched via `npx`.
+### 2. Configure a dedicated workspace
 
-</details>
-
-<details>
-<summary><strong>Option 2 — Clone & customize locally</strong></summary>
+Copy `.env.example` to `.env` using your file manager, or run the interactive setup:
 
 ```bash
-git clone https://github.com/Vrund-11/Umbrella.git
-cd Umbrella
-npm install
-npm test        # Verify path jail, Safe Gate, OAuth & batch tools pass
-npm start       # Starts server on 127.0.0.1:4317 and opens Dashboard
+npm run setup
 ```
 
-Optional 1-click Desktop launcher (Windows `.lnk`, macOS `.command`, Linux `.desktop`):
+For the safest initial trial, edit the local `.env` to use settings like these:
+
+```dotenv
+MCP_PORT=4318
+ALLOWED_ROOTS=
+MCP_AUTH_TOKEN=
+TUNNEL_PROVIDER=none
+TURBO_MODE=false
+ALLOW_QUERY_TOKEN=false
+ALLOW_SENSITIVE_FILES=false
+```
+
+**Before starting**, set `ALLOWED_ROOTS` to a dedicated parent folder containing only projects you intend to expose. Leaving it blank can select your Desktop automatically. A random authentication token is generated if none is provided.
+
+Port 4318 is suggested so you can try this project alongside Umbrella's usual port 4317. Do not run either project on a port already occupied by another instance.
+
+### 3. Start the local bridge
 
 ```bash
-npm run shortcut
+npm start
 ```
 
-</details>
+Open [http://127.0.0.1:4318/ui](http://127.0.0.1:4318/ui) if using the example port, or use the address shown by the CLI. The dashboard provides connection details and approval controls.
 
-<details>
-<summary><strong>Option 3 — 1-Prompt setup inside an AI coding tool (<code>AGENTS.md</code>)</strong></summary>
+```bash
+npm run status
+npm run ui
+npm run stop
+```
 
-Open this repo in Antigravity, Claude Code, Gemini CLI, Codex, or Cursor and tell it:
+Optional: `npm run shortcut` creates a desktop launcher.
 
-> *"Set up Umbrella for me using AGENTS.md."*
+> This repository is the experimental development copy. Install from source; the existing npm package and CLI names are inherited from Umbrella and are not a separate yoursfathfull npm release.
 
-</details>
+## Connect an AI
 
----
+### Local clients
 
-## 🔌 Connect Your AI (Pick Your Client)
-
-<details open>
-<summary><strong>1. Gemini Web (<code>gemini.google.com</code>) — OAuth 2.0 PKCE</strong></summary>
-
-1. In the Dashboard **Setup Wizard**, choose **Cloudflare Quick Tunnel** (`cloudflared`, no account needed) or **ngrok**.
-2. Click **Gemini Web (OAuth URL)** to copy `https://<your-tunnel>/mcp`.
-3. In **Gemini Web → Connectors → + Custom MCP Server**, paste the URL and click **Connect**.
-4. Enter your `umb_...` token from the Dashboard when prompted.
-
-</details>
-
-<details>
-<summary><strong>2. ChatGPT &amp; Claude Web — Bearer or URL+Token</strong></summary>
-
-1. Click **ChatGPT / Claude Web (URL+Token)** in the Dashboard (or use OAuth / `Authorization: Bearer <token>` if your connector supports custom headers/OAuth).
-2. Paste into your Custom Connector settings.
-
-> [!WARNING]
-> **Treat URL+Token links like your computer password.** `?access_token=umb_...` carries your full auth secret inside the URL and can appear in browser history or screenshots. Never share or screenshot it. To disable query-string tokens completely, set `ALLOW_QUERY_TOKEN=false` in `.env`.
-
-</details>
-
-<details>
-<summary><strong>3. Local AI CLIs (Zero Internet Exposure)</strong></summary>
-
-Set Tunnel Mode to **Local-Only (`none`)**, click **Copy CLI mcpServers JSON**, and paste into your CLI config (`~/.gemini/settings.json`, Claude Code, Codex, or Cursor):
+Choose local-only mode. Configure a compatible MCP client with the server URL and the generated bearer token, using its supported configuration format. A representative configuration is:
 
 ```json
 {
   "mcpServers": {
-    "umbrella": {
-      "url": "http://127.0.0.1:4317/mcp",
+    "yoursfathfull": {
+      "url": "http://127.0.0.1:4318/mcp",
       "headers": {
-        "Authorization": "Bearer umb_your_generated_token"
+        "Authorization": "Bearer YOUR_LOCAL_TOKEN"
       }
     }
   }
 }
 ```
 
-</details>
+Never commit a real token to a repository.
 
-<details>
-<summary><strong>4. Companion Prompt — Paste into Gem / Project Instructions (<code>CLIENT-PROMPT.md</code>)</strong></summary>
+### Hosted clients
+
+For compatible ChatGPT, Claude or Gemini clients that support custom remote MCP servers:
+
+1. Select Cloudflare or ngrok in the local dashboard and configure the tunnel.
+2. Copy the remote HTTPS MCP endpoint.
+3. Add the endpoint to the client's custom MCP settings and authenticate.
+4. Verify access by requesting the workspace list before granting write or execution access.
+
+Client compatibility, custom connector availability and authentication options depend on the provider, plan and current client version. OAuth and bearer authentication are supported by the bridge, but live compatibility with every client has not been independently verified. Avoid URL query tokens where possible.
+
+Your computer and bridge must remain running for remote connections to work.
+
+## Example workflows
+
+<details open>
+<summary><strong>Build a feature with supervised execution</strong></summary>
+
+Ask your connected AI:
 
 ```text
-You are connected to Umbrella (LocalBridge Multi-Workspace MCP).
-Call `list_workspaces` first when needed, and pass exact `workspace` (e.g. "my-app") + short `note` ("why") on tool calls.
-Prefer `batch_read`, `batch_write`, and `batch_edit` for multi-file operations (faster and fewer approval prompts than single-file or shell loops).
-Before major steps and after key findings, call `report_progress(workspace, thought, saying, step, totalSteps)` so the user can follow your live progress in the Dashboard.
+List my workspaces and inspect the selected project.
+Explain the proposed changes before editing.
+Use batch_read and batch_edit when appropriate.
+Run the tests through the approval gate and summarize the results.
 ```
+
+Review file changes in the dashboard, and approve commands only when you understand what they do.
 
 </details>
 
----
-
-## 🧩 Interactive Workflow Recipes
-
 <details>
-<summary><strong>Recipe A — Build a feature for free in Gemini / ChatGPT Web</strong></summary>
+<summary><strong>Continue with another AI</strong></summary>
 
-Paste into your browser AI after connecting Umbrella:
+Before switching assistants, ask the first AI:
 
 ```text
-List my workspaces with `list_workspaces`, inspect `<my-project>`, and propose a plan before editing.
-Use `batch_read` to inspect related files, then apply changes with `batch_edit` or `batch_write`.
-Finally run tests with `run_command` and wait for my approval in the Dashboard.
+Save the project summary, completed work, decisions and next tasks
+using update_project_context.
 ```
 
-</details>
+Then ask the next AI:
 
-<details>
-<summary><strong>Recipe B — Switch AIs when your free chat hits its limit</strong></summary>
+```text
+Call get_project_context, inspect the current Git status, and
+continue from the next unfinished task.
+```
 
-1. Before closing the first chat (or right from the Dashboard), save state:
-   ```text
-   Call `update_project_context` on workspace "<my-project>" with a short summary, key notes, and next todos.
-   ```
-2. Open your second AI (e.g., Claude Web or ChatGPT), click **Copy Handoff Pack** in the Dashboard, and paste it — or tell the new AI:
-   ```text
-   Call `get_project_context` for workspace "<my-project>" and continue from the next todo.
-   ```
+The current handoff feature stores basic notes, not the full conversation or a complete automatic project memory.
 
 </details>
 
 <details>
-<summary><strong>Recipe C — Roll back an entire AI edit turn</strong></summary>
+<summary><strong>Review and recover an edit</strong></summary>
 
-1. Open **Time-Travel Turn Checkpoints** in the Dashboard (`http://127.0.0.1:4317/ui`).
-2. Click **Restore Turn** on the turn you want to revert — every file created or modified in that batch snaps back to its exact previous bytes.
-
-</details>
-
----
-
-## 🖥️ Live Dashboard Preview
-
-<p align="center">
-  <img src="assets/observatory-hero.png" alt="Umbrella Live MCP Dashboard showing Agent Card, Blocked Secret Read, Waterfall and Live Diffs" width="100%" />
-</p>
-
-<details>
-<summary><strong>Expand full Dashboard tour (all panels &amp; controls)</strong></summary>
-
-<br/>
-<img src="assets/observatory-full.png" alt="Umbrella Full Dashboard Tour" width="100%" />
-
-- **Header & Safety Switch:** Toggle between **Safety Gate: ON** (`TURBO_MODE=false`, pauses shell commands & deletes for approval) and **Turbo Mode** (hands-free full shell access), inspect token, or stop cleanly.
-- **Live Agent Cards & Waterfall:** Watch per-client Thoughts, Sayings, latency bars, `+ / -` line diffs, terminal stdout/stderr, and blocked security calls.
-- **Setup Wizard:** Configure `ALLOWED_ROOTS`, choose `ngrok`, `cloudflared`, or `Local-Only`, and detect installed CLIs (`gemini`, `claude`, `codex`, `git`, `code`, `node`, `cloudflared`, `tailscale`).
+Review the recent file diffs in the dashboard. Use the checkpoint controls to restore recent file-tool edits when appropriate. Keep normal Git commits and backups: checkpoints currently live in memory, can expire, and are not a transaction-safe replacement for version control.
 
 </details>
 
----
+## Dashboard
 
-## 🔒 Security & Safety Gate
+<img src="assets/observatory-full.png" alt="Full local dashboard with process output, workspace activity, approval controls and edit history" width="900">
 
-Read [SECURITY.md](SECURITY.md) for the complete threat model. Summary:
+<sub>Inherited Umbrella dashboard. [Watch the original workflow demonstration](assets/umbrella-demo.mp4).</sub>
 
-- **Localhost-locked admin routes:** `/ui`, `/events`, and `/api/*` reject non-loopback IPs, bad `Host`/`Origin` headers, and forwarded proxy headers. Mutating `/api/*` endpoints also require a per-process `X-Umbrella-Admin` secret, and `http_request` is blocked from calling Umbrella's own control port.
-- **Realpath path jail:** `WorkspaceManager` resolves symlinks/junctions before validating `ALLOWED_ROOTS` containment.
-- **Sensitive-file guard across all tools:** `.env*` (except `.env.example`/`.sample`/`.template`), keys (`*.pem`, `*.key`, `id_rsa`, `id_ed25519`), `credentials.json`, `secrets.*`, and `.localbridge/` are blocked on `read_file`, `batch_read`, `write_file`, `edit_file`, `create_file`, `delete_file`, `batch_*`, `glob_files`, and `search_file` unless `ALLOW_SENSITIVE_FILES=true`.
-- **Safe default root & gate:** `TURBO_MODE=false` by default, and unset `ALLOWED_ROOTS` falls back to `~/umbrella-projects` rather than exposing `~` (`~/.ssh`).
+## Security and trust
 
----
+The bridge is a powerful local development tool, **not an operating-system sandbox**.
 
-## 🛠️ Configuration & Reference
+| Protection | Current behavior |
+| --- | --- |
+| Path checks | File tools validate resolved paths against allowed roots. |
+| Sensitive-file filter | Common environment files, private keys and internal state are blocked by default in supported file tools. |
+| Admin controls | Dashboard and administrative endpoints are designed for loopback access. |
+| Approval gate | Shell execution and selected sensitive operations require approval when Turbo is off. |
+| Process protection | Stops reject unmanaged and already-exited process IDs. |
+| HTTP restrictions | Local target checks, no automatic redirects, 10-second timeout and 64 KiB body limit. |
+| Turbo transition | Previously queued approvals are rejected when Turbo is enabled. |
 
-<details>
-<summary><strong>Environment variables (<code>.env</code>)</strong></summary>
+**Important limitations:**
 
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `MCP_PORT` | `4317` | Local HTTP port on `127.0.0.1` |
-| `ALLOWED_ROOTS` | Auto (`Desktop` / `~/umbrella-projects`) | Comma-separated parent directories exposed as workspaces |
-| `MCP_AUTH_TOKEN` | Auto (`umb_...`) | Secret token for OAuth / Bearer / optional query auth |
-| `TURBO_MODE` | `false` | `false` gates shell commands & deletes; `true` allows hands-free execution |
-| `TUNNEL_PROVIDER` | `ngrok` | `ngrok` \| `cloudflared` \| `none` |
-| `NGROK_AUTHTOKEN` | `""` | Free token from ngrok Dashboard |
-| `NGROK_DOMAIN` | `""` | Optional static ngrok domain |
-| `ALLOW_QUERY_TOKEN` | `true` | Set `false` to disable `?access_token=` links and require OAuth/Bearer headers |
-| `ALLOW_SENSITIVE_FILES` | `false` | Set `true` only if you intentionally want AI to read/edit `.env` or key files |
-| `AGY_FAST_PATH` | `""` | Optional path to local `agy-fast` CLI (tool registers only when found) |
+- Approved shell commands and Turbo Mode execute with your OS user's permissions and can reach outside file-tool restrictions.
+- The current authentication model uses a shared persistent master token, including for OAuth clients. Client-specific expiring credentials and revocation are not yet implemented.
+- File filters are not comprehensive secret detection; never expose folders containing private material.
+- Query-token authentication is enabled by the inherited default configuration unless explicitly disabled.
+- Checkpoints are in memory and may overwrite later changes if used carelessly.
+- This is a single-user experimental tool, not a multi-tenant or production security boundary.
 
-</details>
+Use a dedicated project root, keep Turbo off, disable query tokens and start with local-only mode. Review [the inherited threat model](SECURITY.md) and report concerns privately to this repository's owner.
 
-<details>
-<summary><strong>MCP Tools (28 core + optional <code>agy_fast</code>)</strong></summary>
+## Configuration reference
 
-- **Workspaces & Progress:** `list_workspaces`, `use_workspace`, `get_workspace_info`, `report_progress`
-- **Files & Batch Ops:** `read_file`, `batch_read`, `write_file`, `edit_file`, `create_file`, `delete_file`, `batch_write`, `batch_edit`, `glob_files`, `search_file`
-- **Git:** `git_status`, `git_branch`, `git_diff`, `git_log`, `git_show`
-- **Execution & Local Verification:** `run_command`, `start_process`, `read_process_output`, `send_process_input`, `stop_process`, `list_processes`, `http_request`
-- **Cross-AI Handoff:** `get_project_context`, `update_project_context`
-- **Optional:** `agy_fast` (registered only if `AGY_FAST_PATH` or local plugin exists)
+| Setting | Inherited default | Purpose |
+| --- | --- | --- |
+| `MCP_PORT` | `4317` | Local server port. |
+| `ALLOWED_ROOTS` | Auto-detected | Comma-separated parent folders containing workspaces. |
+| `MCP_AUTH_TOKEN` | Generated | Authentication secret. |
+| `TUNNEL_PROVIDER` | `ngrok` | `none`, `cloudflared` or `ngrok`. |
+| `NGROK_AUTHTOKEN` | Empty | ngrok authentication token. |
+| `NGROK_DOMAIN` | Empty | Optional reserved tunnel domain. |
+| `TURBO_MODE` | `false` | Whether execution proceeds without approval. |
+| `ALLOW_QUERY_TOKEN` | `true` | Set false to reject credentials in URL query strings. |
+| `ALLOW_SENSITIVE_FILES` | `false` | Whether supported file tools may access protected paths. |
+| `MAX_FILE_BYTES` | `5242880` | Configured file size limit. |
+| `COMMAND_TIMEOUT_MS` | `120000` | Default finite command timeout in milliseconds. |
 
-</details>
+## Project structure
 
-<details>
-<summary><strong>CLI commands &amp; troubleshooting</strong></summary>
+```text
+yoursfathfull/
+├── bin/                  # CLI and lifecycle commands
+├── src/
+│   ├── server.mjs        # HTTP, MCP transport, dashboard API
+│   ├── auth.mjs          # Authentication and OAuth
+│   ├── config.mjs        # Local configuration
+│   ├── workspace.mjs     # Workspace and path handling
+│   ├── tools.mjs         # MCP tool definitions
+│   ├── gate.mjs          # Approval logic
+│   ├── processes.mjs     # Command and process management
+│   ├── telemetry.mjs     # Activity and edit snapshots
+│   └── ui.html           # Dashboard
+├── tests/                # Smoke, security and regression tests
+├── assets/               # Dashboard previews and demo
+└── .github/workflows/    # Cross-platform CI
+```
+
+## Project status
+
+The experimental baseline is based on [Umbrella](https://github.com/Vrund-11/Umbrella), with the first hardening changes in [commit 0bc4eea](https://github.com/Vrund-11/yoursfathfull/commit/0bc4eeabaa1f1fbc2abe3598bd5dd2723f4ba0e2).
+
+- Hardened process stopping, process group handling and execution approvals.
+- Added local HTTP response limits, timeouts and redirect controls.
+- Updated Zod to address a dependency advisory.
+- Added regression tests for process stopping and pending approval handling.
+
+At the initial local validation, **7/7 tests passed** and npm audit reported zero known dependency vulnerabilities. These are point-in-time results, not a security certification. CI is configured for Windows, macOS and Linux on Node.js 20 and 22.
 
 ```bash
-umbrella start       # Start daemon and open Dashboard
-umbrella status      # Show local/public URLs and allowed roots
-umbrella stop        # Stop daemon and all child processes cleanly
-umbrella setup       # Interactive .env setup (roots + ngrok / cloudflared / none)
-umbrella ui          # Reopen Dashboard window
-umbrella shortcut    # Create Desktop launcher
+npm test
+npm audit
 ```
 
-- **Tunnel not connecting?** Install `cloudflared` and pick **Cloudflare Quick Tunnel** in Setup Wizard (no account needed), or paste your free `NGROK_AUTHTOKEN`.
-- **Too many browser approval popups?** Use `batch_write` / `batch_edit` (up to 25 files per call) via `CLIENT-PROMPT.md`.
+## Roadmap
 
-</details>
+The following are planned, **not currently implemented as complete features**:
 
----
+- [ ] Client-specific credentials, revocation and granular permissions.
+- [ ] Persistent, conflict-aware checkpoints and stable workspace identities.
+- [ ] Persistent project intelligence and structured development history.
+- [ ] Incremental symbol and dependency indexing for targeted code retrieval.
+- [ ] Git worktree isolation for parallel AI development.
+- [ ] Task tracking and cross-assistant workflow stages.
+- [ ] Expanded desktop command center.
 
-## 🤝 Contributing & License
+The priority is security and reliability before feature expansion. Experimental development happens in this repository independently of Umbrella.
 
-Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+## Contributing
 
-MIT © [Vrund Upadhyay](https://github.com/Vrund-11)
+Open an issue or pull request in [yoursfathfull](https://github.com/Vrund-11/yoursfathfull). Keep changes focused, include regression tests and avoid committing local configuration, tokens, project data or internal bridge state.
+
+## License
+
+[MIT](LICENSE). Built on the original [Umbrella / LocalBridge](https://github.com/Vrund-11/Umbrella) project by Vrund Upadhyay.
